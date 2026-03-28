@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyzer-AI | Resume Optimization System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">A</div>
+                <h1>Analyzer-AI</h1>
+            </div>
+            <div class="api-key-section">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sun">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-moon">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+                <select id="model-select" class="api-input">
+                    <option value="microsoft/Phi-3-mini-128k-instruct">Phi-3 (Fast)</option>
+                    <option value="meta-llama/Llama-3.2-1B-Instruct">Llama 3.2</option>
+                    <option value="mistralai/Mistral-7B-Instruct-v0.2">Mistral</option>
+                </select>
+                <button class="btn-save-key" onclick="connectHuggingFace()">Connect</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="workflow-container">
+            <!-- Agent 1: Analyzer -->
+            <div class="agent-card" id="agent-analyzer">
+                <div class="agent-header">
+                    <div class="agent-number">1</div>
+                    <div class="agent-title">
+                        <h2>Analyzer</h2>
+                        <span>ATS Keyword Extractor</span>
+                    </div>
+                    <button class="instructions-toggle" onclick="toggleInstructions('analyzer')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12" y2="8"></line>
+                        </svg>
+                        Prompt
+                    </button>
+                </div>
+                
+                <div class="agent-instructions" id="instructions-analyzer">
+                    <strong>System Instruction:</strong><br>
+                    "You are an expert ATS (Applicant Tracking System) Scanner. Your goal is to extract the 15 most critical keywords from a job description. Categorize them into: 'Hard Skills', 'Soft Skills', and 'Tools/Software'. Rank them by importance (1-15) based on how often they are mentioned or emphasized."<br><br>
+                    <strong>User Prompt:</strong><br>
+                    "Analyze this job description and provide a JSON output of the top keywords..."
+                </div>
+
+                <div class="input-group">
+                    <label for="job-description">Job Description</label>
+                    <textarea id="job-description" placeholder="Paste the job description here..." oninput="updateCharCount('job-description', 'job-desc-count')"></textarea>
+                    <div class="char-count"><span id="job-desc-count">0</span> characters</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="runAnalyzer()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Extract Keywords
+                </button>
+
+                <div class="output-container" id="output-analyzer">
+                    <div class="output-header">
+                        <span class="output-label">Extracted Keywords</span>
+                        <div class="output-actions">
+                            <button class="output-btn" onclick="copyOutput('output-analyzer-content')">Copy</button>
+                            <button class="output-btn" onclick="toggleOutput('analyzer')">Collapse</button>
+                        </div>
+                    </div>
+                    <div class="output-content" id="output-analyzer-content"></div>
+                </div>
+            </div>
+
+            <!-- Agent 2: Optimizer -->
+            <div class="agent-card" id="agent-optimizer">
+                <div class="agent-header">
+                    <div class="agent-number">2</div>
+                    <div class="agent-title">
+                        <h2>Optimizer</h2>
+                        <span>Resume Writer</span>
+                    </div>
+                    <button class="instructions-toggle" onclick="toggleInstructions('optimizer')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12" y2="8"></line>
+                        </svg>
+                        Prompt
+                    </button>
+                </div>
+
+                <div class="agent-instructions" id="instructions-optimizer">
+                    <strong>System Instruction:</strong><br>
+                    "You are a Senior Technical Resume Writer. Your task is to rewrite user bullet points to match a specific job description.<br>
+                    CRITICAL RULES:<br>
+                    1. Use the XYZ Formula: Accomplished [X] as measured by [Y], by doing [Z].<br>
+                    2. Never invent experience; only rephrase existing facts.<br>
+                    3. Start every bullet with a strong Action Verb (e.g., 'Spearheaded', 'Optimized', 'Architected')."<br><br>
+                    <strong>User Prompt:</strong><br>
+                    "Using these keywords: [KEYWORDS], rewrite my experience for this role..."
+                </div>
+
+                <div class="input-group">
+                    <label for="current-resume">Current Resume</label>
+                    <textarea id="current-resume" placeholder="Paste your current resume here..." oninput="updateCharCount('current-resume', 'resume-count')"></textarea>
+                    <div class="char-count"><span id="resume-count">0</span> characters</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="job-description-2">Job Description (for context)</label>
+                    <textarea id="job-description-2" placeholder="Paste the target job description..." oninput="updateCharCount('job-description-2', 'job-desc2-count')"></textarea>
+                    <div class="char-count"><span id="job-desc2-count">0</span> characters</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="runOptimizer()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    Rewrite Resume
+                </button>
+
+                <div class="output-container" id="output-optimizer">
+                    <div class="output-header">
+                        <span class="output-label">Optimized Resume</span>
+                        <div class="output-actions">
+                            <button class="output-btn" onclick="copyOutput('output-optimizer-content')">Copy</button>
+                            <button class="output-btn" onclick="toggleOutput('optimizer')">Collapse</button>
+                        </div>
+                    </div>
+                    <div class="output-content" id="output-optimizer-content"></div>
+                </div>
+            </div>
+
+            <!-- Agent 3: Scorer -->
+            <div class="agent-card" id="agent-scorer">
+                <div class="agent-header">
+                    <div class="agent-number">3</div>
+                    <div class="agent-title">
+                        <h2>Scorer</h2>
+                        <span>Match Calculator</span>
+                    </div>
+                    <button class="instructions-toggle" onclick="toggleInstructions('scorer')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12" y2="8"></line>
+                        </svg>
+                        Prompt
+                    </button>
+                </div>
+
+                <div class="agent-instructions" id="instructions-scorer">
+                    <strong>System Instruction:</strong><br>
+                    "You are a Technical Recruiter at a Fortune 500 company. Rate this resume against the job description on a scale of 0-100.<br>
+                    Scoring Breakdown:<br>
+                    - 40 points: Keyword Match<br>
+                    - 30 points: Years of Relevant Experience<br>
+                    - 30 points: Technical Stack Alignment<br><br>
+                    Provide a 2-sentence 'Recruiter's Verdict' explaining why you gave that score."<br><br>
+                    <strong>User Prompt:</strong><br>
+                    "Provide a match score and verdict for: Resume: [RESUME] Job: [JOB DESCRIPTION]"
+                </div>
+
+                <div class="input-group">
+                    <label for="optimized-resume">Optimized Resume (from Agent 2)</label>
+                    <textarea id="optimized-resume" placeholder="The optimized resume from Agent 2 will appear here automatically..." oninput="updateCharCount('optimized-resume', 'opt-resume-count')"></textarea>
+                    <div class="char-count"><span id="opt-resume-count">0</span> characters</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="job-description-3">Job Description</label>
+                    <textarea id="job-description-3" placeholder="Paste the target job description..." oninput="updateCharCount('job-description-3', 'job-desc3-count')"></textarea>
+                    <div class="char-count"><span id="job-desc3-count">0</span> characters</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="runScorer()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Calculate Match Score
+                </button>
+
+                <div class="output-container" id="output-scorer">
+                    <div class="score-display">
+                        <div class="score-value" id="score-value">--</div>
+                        <div class="score-label">Match Score</div>
+                        <div class="score-breakdown">
+                            <div class="score-item">
+                                <div class="score-item-value" id="keyword-score">--</div>
+                                <div class="score-item-label">Keywords (40)</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-item-value" id="experience-score">--</div>
+                                <div class="score-item-label">Experience (30)</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-item-value" id="stack-score">--</div>
+                                <div class="score-item-label">Tech Stack (30)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="verdict" id="verdict-content">
+                        Run the scorer to see the recruiter's verdict...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
